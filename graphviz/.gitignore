@@ -1,0 +1,4 @@
+
+# graphviz and pdfs
+*.dot
+*.pdf
