@@ -29,7 +29,30 @@ IR execution - text OR bitcode
     -dot-callgraph
     -dot-dom
     -dot-postdom
+    loop(dot-ddg)
 
 # dot to pdf
 % dot -Tpdf exceptions.main.cfg.dot -o exceptions.main.cfg.pdf
 
+# Print passes
+-passes='function(print<XXX>)'
+- ddg
+- access-info
+- domtree
+- postdomtree
+
+# Loop vectorize
+/opt/homebrew/opt/llvm/bin/clang -O1 -S -emit-llvm -Xclang -disable-llvm-passes ddg-vectorize-add.c
+opt -passes='sroa,mem2reg,instcombine,simplifycfg,loop-simplify,lcssa' -S ddg-vectorize-add.ll -o ddg-vectorize-add.pre.ll
+opt -passes='loop-rotate' -S ddg-vectorize-add.pre.ll -o ddg-vectorize-add.rot.ll
+opt -passes='loop-vectorize' -pass-remarks=loop-vectorize -pass-remarks-missed=loop-vectorize -pass-remarks-analysis=loop-vectorize -S ddg-vectorize-add.pre.ll -o ddg-vectorize-add.vec.ll
+
+~/repos/llvm-project/build/bin/opt -passes='loop-vectorize' -pass-remarks=loop-vectorize -pass-remarks-missed=loop-vectorize -pass-remarks-analysis=loop-vectorize -force-vector-width=4 -S loop-sum.rot.ll -o loop-sum.vec.ll
+
+# MIR
+llc -O1 -stop-before=phi-node-elimination loop-sum.ll -o loop-sum.beforePhiElim.mir
+llc -O1 -stop-after=phi-node-elimination loop-sum.ll -o loop-sum.phiElim.mir
+
+llc -O1 -print-after=phi-node-elimination loop-sum.ll -o /dev/null 2> loop-sum.phiElim.out
+llc -O1 -print-after=register-coalescer loop-sum.ll -o /dev/null 2> loop-sum.regCoalescer.out
+llc -O1 -print-before=register-coalescer loop-sum.ll -o /dev/null 2> loop-sum.beforeRegCoalescer.out

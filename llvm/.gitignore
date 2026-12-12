@@ -1,0 +1,4 @@
+# Don't want graphs checked in
+*.dot
+*.svg
+
