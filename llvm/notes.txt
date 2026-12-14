@@ -56,3 +56,6 @@ llc -O1 -stop-after=phi-node-elimination loop-sum.ll -o loop-sum.phiElim.mir
 llc -O1 -print-after=phi-node-elimination loop-sum.ll -o /dev/null 2> loop-sum.phiElim.out
 llc -O1 -print-after=register-coalescer loop-sum.ll -o /dev/null 2> loop-sum.regCoalescer.out
 llc -O1 -print-before=register-coalescer loop-sum.ll -o /dev/null 2> loop-sum.beforeRegCoalescer.out
+
+# llvm-mca
+llvm-mca -mtriple=aarch64 -mcpu=ampere1 -iterations=100 llvm-mca-fmla-4-acc.S

@@ -14,6 +14,6 @@ void bar() {
 #pragma fini(bar)
 
 int main() {
-  printf("in %s\n", __func__);
+  printf("in %s, globx=%d\n", __func__, globx);
   return 0;
 }
